@@ -1,15 +1,33 @@
 (function () {
   'use strict';
   var REFS = ['OFF-001', 'OFF-002', 'OFF-003'];
-  var faits = {};
 
   var style = document.createElement('style');
-  style.textContent = '.lien-detail{display:inline-block;margin-top:.6rem;color:#1f4e79;' +
-    'font-weight:600;font-size:.9rem;text-decoration:none}' +
-    '.lien-detail:hover{text-decoration:underline}' +
-    '.liens-detail{margin:1.5rem 0;font-size:.9rem;color:#5a6570}' +
-    '.liens-detail a{color:#1f4e79}';
+  style.textContent = [
+    '.lien-detail{display:inline-block;margin-top:.6rem;font-size:.9rem;font-weight:600;',
+    'color:#cfe0f5;text-decoration:none;border-bottom:1px solid rgba(207,224,245,.45);',
+    'padding-bottom:1px;transition:color .15s,border-color .15s}',
+    '.lien-detail:hover{color:#fff;border-bottom-color:#fff}',
+    '.liens-detail{margin:1.5rem 0;font-size:.9rem;color:#cfe0f5}',
+    '.liens-detail a{color:#cfe0f5}'
+  ].join('');
   document.head.appendChild(style);
+
+  function estCarte(el) {
+    if (!el || el === document.body) { return false; }
+    var t = (el.textContent || '').toLowerCase();
+    if (t.indexOf('postuler') === -1) { return false; }
+    return el.querySelectorAll('*').length < 40;
+  }
+
+  function carteDe(depart) {
+    var el = depart;
+    for (var i = 0; i < 8 && el && el !== document.body; i++) {
+      if (estCarte(el)) { return el; }
+      el = el.parentElement;
+    }
+    return null;
+  }
 
   function lien(ref) {
     var a = document.createElement('a');
@@ -21,30 +39,24 @@
   }
 
   function placer() {
+    var faits = 0;
     REFS.forEach(function (ref) {
-      if (faits[ref]) { return; }
+      if (document.querySelector('[data-lien-detail="' + ref + '"]')) { faits++; return; }
       var tous = document.querySelectorAll('body *');
-      var cible = null;
       for (var i = 0; i < tous.length; i++) {
         var el = tous[i];
-        if (el.children.length === 0 && el.textContent.indexOf(ref) !== -1) {
-          cible = el;
+        if (el.children.length === 0 && (el.textContent || '').indexOf(ref) !== -1) {
+          var carte = carteDe(el);
+          if (carte) { carte.appendChild(lien(ref)); faits++; }
           break;
         }
       }
-      if (!cible) { return; }
-      var carte = cible;
-      for (var n = 0; n < 6 && carte.parentElement && carte.parentElement !== document.body; n++) {
-        carte = carte.parentElement;
-        if (carte.querySelector('a[href*="candidat.html"]')) { break; }
-      }
-      carte.appendChild(lien(ref));
-      faits[ref] = true;
     });
+    return faits;
   }
 
   function secours() {
-    if (Object.keys(faits).length > 0) { return; }
+    if (document.querySelector('.liens-detail')) { return; }
     var zone = document.querySelector('main') || document.body;
     var p = document.createElement('p');
     p.className = 'liens-detail';
