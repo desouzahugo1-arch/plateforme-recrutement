@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Candidature — Disneyland Paris</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .formulaire { max-width: 640px; margin: 0 auto; background: rgba(255,255,255,0.06); border: 1px solid rgba(212,175,55,0.35); border-radius: 12px; padding: 32px 28px; display: flex; flex-direction: column; gap: 18px; }
+    .champ { display: flex; flex-direction: column; gap: 6px; }
+    .champ label { font-size: 0.9rem; color: var(--gris-texte); }
+    .champ input, .champ textarea { background: rgba(11,26,58,0.6); border: 1px solid rgba(201,211,230,0.25); border-radius: 6px; padding: 11px 12px; color: #fff; font-size: 0.95rem; font-family: inherit; }
+    .champ input:focus, .champ textarea:focus { outline: none; border-color: var(--or); }
+    .champ textarea { min-height: 120px; resize: vertical; }
+    .ligne { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .consentement { display: flex; gap: 10px; align-items: flex-start; font-size: 0.85rem; color: var(--gris-texte); line-height: 1.5; }
+    .consentement input { margin-top: 3px; }
+    .retour { max-width: 640px; margin: 0 auto 24px; }
+    .retour a { color: var(--or-clair); text-decoration: none; font-size: 0.9rem; }
+    .message { max-width: 640px; margin: 0 auto 24px; padding: 24px; border-radius: 12px; text-align: center; }
+    .message.ok { background: rgba(212,175,55,0.12); border: 1px solid var(--or); }
+    .message.erreur { background: rgba(220,80,80,0.12); border: 1px solid #dc5050; }
+    .obligatoire { color: var(--or); }
+    .note { font-size: 0.8rem; color: rgba(201,211,230,0.55); }
+    .fichier { border: 1px dashed rgba(212,175,55,0.5); border-radius: 8px; padding: 16px; text-align: center; }
+    .fichier input { color: var(--gris-texte); font-size: 0.85rem; }
+    .fichier-nom { margin-top: 8px; font-size: 0.85rem; color: var(--or-clair); }
+
+    .recap { max-width: 640px; margin: 40px auto 0; background: rgba(255,255,255,0.04); border: 1px solid rgba(212,175,55,0.25); border-radius: 12px; padding: 32px 28px; }
+    .recap h2 { font-size: 1.45rem; color: var(--or-clair); font-weight: 500; margin-bottom: 6px; }
+    .recap .meta { color: var(--gris-texte); font-size: 0.9rem; margin-bottom: 8px; }
+    .recap h3 { font-size: 0.76rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--or); margin: 24px 0 8px; font-weight: 600; }
+    .recap p { color: var(--gris-texte); font-size: 0.95rem; line-height: 1.65; white-space: pre-line; }
+    .recap .titre-recap { font-size: 0.76rem; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(201,211,230,0.5); margin-bottom: 18px; }
+
+    @media (max-width: 560px) { .ligne { grid-template-columns: 1fr; } }
+  </style>
+<link rel="stylesheet" href="/css/chatbot.css">
+</head>
+<body>
+  <header class="entete">
+    <h1>Candidature</h1>
+    <p class="sous-titre" id="rappel-offre">Chargement de l'offre…</p>
+  </header>
+
+  <main class="conteneur">
+    <p class="retour"><a href="/">← Retour aux offres</a></p>
+    <div id="zone-message"></div>
+
+    <form class="formulaire" id="form-candidature" novalidate>
+      <input type="hidden" id="offre" name="offre">
+
+      <div class="ligne">
+        <div class="champ">
+          <label for="prenom">Prénom <span class="obligatoire">*</span></label>
+          <input id="prenom" name="prenom" type="text" required maxlength="60" autocomplete="given-name">
+        </div>
+        <div class="champ">
+          <label for="nom">Nom <span class="obligatoire">*</span></label>
+          <input id="nom" name="nom" type="text" required maxlength="60" autocomplete="family-name">
+        </div>
+      </div>
+
+      <div class="ligne">
+        <div class="champ">
+          <label for="email">Adresse e-mail <span class="obligatoire">*</span></label>
+          <input id="email" name="email" type="email" required maxlength="120" autocomplete="email">
+        </div>
+        <div class="champ">
+          <label for="telephone">Téléphone</label>
+          <input id="telephone" name="telephone" type="tel" maxlength="20" autocomplete="tel">
+        </div>
+      </div>
+
+      <div class="champ">
+        <label for="ville">Ville de résidence</label>
+        <input id="ville" name="ville" type="text" maxlength="80">
+      </div>
+
+      <div class="champ">
+        <label for="cv">CV <span class="obligatoire">*</span></label>
+        <div class="fichier">
+          <input id="cv" name="cv" type="file" accept=".pdf,.doc,.docx,application/pdf" required>
+          <p class="fichier-nom" id="cv-nom">Aucun fichier sélectionné</p>
+        </div>
+        <span class="note">PDF, DOC ou DOCX — 3 Mo maximum.</span>
+      </div>
+
+      <div class="champ">
+        <label for="motivation">Message de motivation <span class="note">(facultatif)</span></label>
+        <textarea id="motivation" name="motivation" maxlength="1500" placeholder="Quelques lignes sur votre parcours et votre intérêt pour ce poste."></textarea>
+        <span class="note">1 500 caractères maximum.</span>
+      </div>
+
+      <label class="consentement">
+        <input type="checkbox" id="consentement" name="consentement" required>
+        <span>J'accepte que mes données et mon CV soient utilisés pour l'examen de ma candidature. Ils sont conservés 6 mois puis supprimés automatiquement. Aucune décision n'est automatisée : chaque candidature est lue par un recruteur.</span>
+      </label>
+
+      <button type="submit" class="bouton" id="bouton-envoi">Envoyer ma candidature</button>
+    </form>
+
+    <section class="recap" id="recap-offre" hidden></section>
+  </main>
+
+  <footer class="pied"><p>Prototype de démonstration — données fictives</p></footer>
+
+  <script>
+    const MAX = 3 * 1024 * 1024;
+    const TYPES = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+
+    const params = new URLSearchParams(window.location.search);
+    const ref = params.get('offre') || '';
+    const rappel = document.getElementById('rappel-offre');
+    const form = document.getElementById('form-candidature');
+    const zone = document.getElementById('zone-message');
+    const bouton = document.getElementById('bouton-envoi');
+    const champCv = document.getElementById('cv');
+    const nomCv = document.getElementById('cv-nom');
+    const recap = document.getElementById('recap-offre');
+
+    document.getElementById('offre').value = ref;
+    rappel.textContent = ref ? 'Offre ' + ref : 'Aucune offre sélectionnée';
+
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+
+    function bloc(titre, texte) {
+      if (!texte) return '';
+      return '<h3>' + titre + '</h3><p>' + esc(texte) + '</p>';
+    }
+
+    if (ref) {
+      fetch('/.netlify/functions/offres')
+        .then((r) => r.json())
+        .then((d) => {
+          const o = (d.offres || []).find((x) => x.ref === ref);
+          if (!o) return;
+
+          rappel.textContent = o.intitule + ' — ' + o.lieu + ' (' + o.contrat + ')';
+
+          recap.innerHTML =
+            '<p class="titre-recap">Rappel de l\'annonce</p>' +
+            '<h2>' + esc(o.intitule) + '</h2>' +
+            '<p class="meta">' + esc(o.contrat) + ' — ' + esc(o.lieu) + ' — Réf. ' + esc(o.ref) + '</p>' +
+            bloc('Résumé', o.resume) +
+            bloc('Missions', o.missions) +
+            bloc('Profil recherché', o.profil);
+
+          recap.hidden = false;
+        })
+        .catch(() => {});
+    }
+
+    champCv.addEventListener('change', () => {
+      const f = champCv.files[0];
+      nomCv.textContent = f ? f.name + ' (' + Math.round(f.size / 1024) + ' Ko)' : 'Aucun fichier sélectionné';
+    });
+
+    function lireEnBase64(fichier) {
+      return new Promise((resolve, reject) => {
+        const lecteur = new FileReader();
+        lecteur.onload = () => resolve(String(lecteur.result).split(',')[1]);
+        lecteur.onerror = () => reject(new Error('Lecture du fichier impossible'));
+        lecteur.readAsDataURL(fichier);
+      });
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      zone.innerHTML = '';
+
+      if (!ref) {
+        zone.innerHTML = '<div class="message erreur">Aucune offre sélectionnée. Revenez à la liste des offres.</div>';
+        return;
+      }
+
+      const fichier = champCv.files[0];
+      if (!fichier) {
+        zone.innerHTML = '<div class="message erreur">Le CV est obligatoire.</div>';
+        return;
+      }
+      if (!TYPES.includes(fichier.type)) {
+        zone.innerHTML = '<div class="message erreur">Format non accepté. Utilisez un PDF, DOC ou DOCX.</div>';
+        return;
+      }
+      if (fichier.size > MAX) {
+        zone.innerHTML = '<div class="message erreur">Fichier trop volumineux : ' + Math.round(fichier.size / 1024 / 1024 * 10) / 10 + ' Mo. Maximum 3 Mo.</div>';
+        return;
+      }
+      if (!form.checkValidity()) { form.reportValidity(); return; }
+
+      bouton.disabled = true;
+      bouton.textContent = 'Envoi…';
+
+      try {
+        const contenu = await lireEnBase64(fichier);
+        const res = await fetch('/.netlify/functions/candidature', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            offre: ref,
+            prenom: form.prenom.value.trim(),
+            nom: form.nom.value.trim(),
+            email: form.email.value.trim(),
+            telephone: form.telephone.value.trim(),
+            ville: form.ville.value.trim(),
+            motivation: form.motivation.value.trim(),
+            consentement: form.consentement.checked,
+            cv: { nom: fichier.name, type: fichier.type, contenu: contenu },
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Erreur serveur');
+
+        form.style.display = 'none';
+        zone.innerHTML =
+          '<div class="message ok"><h2>Candidature enregistrée</h2>' +
+          '<p>Numéro de dossier : <strong>' + (data.reference || '—') + '</strong></p>' +
+          '<p>Conservez ce numéro pour suivre votre dossier.</p></div>';
+      } catch (err) {
+        zone.innerHTML = '<div class="message erreur">L\'envoi a échoué : ' + err.message + '. Réessayez.</div>';
+        bouton.disabled = false;
+        bouton.textContent = 'Envoyer ma candidature';
+      }
+    });
+  </script>
+<script src="/js/chatbot.js" defer></script>
+</body>
+</html>

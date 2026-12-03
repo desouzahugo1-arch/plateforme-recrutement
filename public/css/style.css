@@ -1,0 +1,129 @@
+:root {
+  --bleu-nuit: #0b1a3a;
+  --bleu-profond: #122a5c;
+  --or: #d4af37;
+  --or-clair: #f0d67a;
+  --blanc: #ffffff;
+  --gris-texte: #c9d3e6;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: linear-gradient(160deg, var(--bleu-nuit) 0%, var(--bleu-profond) 100%);
+  color: var(--blanc);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.entete {
+  text-align: center;
+  padding: 64px 24px 40px;
+}
+
+.entete h1 {
+  font-size: 2.4rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--or-clair);
+  margin-bottom: 12px;
+}
+
+.sous-titre {
+  color: var(--gris-texte);
+  font-size: 1.05rem;
+  max-width: 560px;
+  margin: 0 auto;
+  line-height: 1.6;
+}
+
+.conteneur {
+  flex: 1;
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 0 24px 64px;
+}
+
+.grille-offres {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 24px;
+}
+
+.carte {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  border-radius: 12px;
+  padding: 28px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.carte:hover {
+  transform: translateY(-3px);
+  border-color: var(--or);
+}
+
+.badge {
+  align-self: flex-start;
+  background: var(--or);
+  color: var(--bleu-nuit);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 4px;
+}
+
+.carte h2 {
+  font-size: 1.35rem;
+  font-weight: 500;
+  color: var(--blanc);
+}
+
+.lieu {
+  color: var(--gris-texte);
+  font-size: 0.95rem;
+}
+
+.ref {
+  color: rgba(201, 211, 230, 0.6);
+  font-size: 0.82rem;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+.bouton {
+  margin-top: 12px;
+  align-self: flex-start;
+  background: var(--or);
+  color: var(--bleu-nuit);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.92rem;
+  padding: 11px 26px;
+  border-radius: 6px;
+  transition: background 0.2s ease;
+}
+
+.bouton:hover { background: var(--or-clair); }
+
+.chargement, .vide {
+  color: var(--gris-texte);
+  text-align: center;
+  padding: 48px 0;
+  font-size: 1rem;
+}
+
+.pied {
+  text-align: center;
+  padding: 28px 24px;
+  color: rgba(201, 211, 230, 0.45);
+  font-size: 0.82rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}

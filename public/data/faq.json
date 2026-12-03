@@ -1,0 +1,395 @@
+{
+  "version": "2.0",
+  "seuil_correspondance": 1,
+  "contact_assistance": "assistance-recrutement@exemple.fr",
+  "repli": "Je n'ai pas de réponse vérifiée à cette question. Écrivez à assistance-recrutement@exemple.fr. Je ne peux pas inventer une information sur le contrat, le salaire ou les avantages.",
+  "entrees": [
+    {
+      "id": "parcours-01",
+      "categorie": "parcours",
+      "question": "Comment postuler ?",
+      "mots_cles": [
+        "postuler",
+        "candidater",
+        "candidature",
+        "envoyer",
+        "deposer"
+      ],
+      "reponse": "Choisissez une offre, remplissez le formulaire avec vos coordonnées et votre CV (3 Mo maximum), puis validez. Un accusé de réception s'affiche avec votre numéro de dossier. Aucune lettre de motivation n'est demandée.",
+      "source": "Texte des offres + récapitulatif projet 5"
+    },
+    {
+      "id": "parcours-02",
+      "categorie": "parcours",
+      "question": "Faut-il créer un compte ?",
+      "mots_cles": [
+        "compte",
+        "inscription",
+        "inscrire",
+        "identifiant",
+        "mot de passe",
+        "connexion"
+      ],
+      "reponse": "Non. Aucun compte n'est nécessaire pour candidater ni pour suivre votre dossier.",
+      "source": "Document des offres (brief)"
+    },
+    {
+      "id": "parcours-03",
+      "categorie": "parcours",
+      "question": "Quels documents dois-je fournir ?",
+      "mots_cles": [
+        "cv",
+        "curriculum",
+        "document",
+        "lettre",
+        "motivation",
+        "piece",
+        "fichier",
+        "obligatoire",
+        "sans cv"
+      ],
+      "reponse": "Le CV est obligatoire : formats PDF, DOC ou DOCX, 3 Mo maximum. La lettre de motivation n'est pas demandée. Vous pouvez ajouter un message facultatif au formulaire.",
+      "source": "Récapitulatif projet 5 (arbitrage du 3 décembre 2026)"
+    },
+    {
+      "id": "parcours-04",
+      "categorie": "parcours",
+      "question": "Comment savoir si ma candidature est bien reçue ?",
+      "mots_cles": [
+        "accuse",
+        "reception",
+        "recu",
+        "confirmation",
+        "numero",
+        "dossier"
+      ],
+      "reponse": "Un accusé de réception s'affiche à la fin de l'envoi et contient votre numéro de dossier. Conservez-le : il vous sera demandé pour suivre votre candidature.",
+      "source": "Document des offres (brief)"
+    },
+    {
+      "id": "parcours-05",
+      "categorie": "parcours",
+      "question": "Comment suivre ma candidature ?",
+      "mots_cles": [
+        "suivi",
+        "suivre",
+        "avancement",
+        "statut",
+        "consulter",
+        "dossier"
+      ],
+      "reponse": "Rendez-vous sur la page de suivi et saisissez votre numéro de dossier avec l'adresse email utilisée lors de la candidature.",
+      "source": "Document des offres (brief)"
+    },
+    {
+      "id": "parcours-06",
+      "categorie": "parcours",
+      "question": "Quand aurai-je une réponse ?",
+      "mots_cles": [
+        "delai",
+        "reponse",
+        "recontacte",
+        "attendre",
+        "combien de temps",
+        "semaine",
+        "retard"
+      ],
+      "reponse": "Si vous n'êtes pas recontacté dans les deux semaines suivant votre candidature, cela signifie que votre candidature n'a pas été retenue.",
+      "source": "Consigne du porteur de projet, 3 décembre 2026"
+    },
+    {
+      "id": "entretien-01",
+      "categorie": "entretien",
+      "question": "Comment obtenir un entretien ?",
+      "mots_cles": [
+        "entretien",
+        "rendez-vous",
+        "convocation",
+        "invitation",
+        "rencontrer",
+        "voir"
+      ],
+      "reponse": "L'entretien se fait uniquement sur invitation d'un recruteur, après étude de votre dossier. Aucun entretien ne peut être obtenu directement via cet assistant.",
+      "source": "Document des offres (brief)"
+    },
+    {
+      "id": "entretien-02",
+      "categorie": "entretien",
+      "question": "Quels sont les créneaux d'entretien ?",
+      "mots_cles": [
+        "creneau",
+        "reserver",
+        "reservation",
+        "horaire",
+        "date",
+        "planning",
+        "disponibilite"
+      ],
+      "reponse": "Les créneaux sont proposés par le recruteur au moment où il vous envoie son invitation à un entretien. Vous choisissez ensuite votre créneau parmi ceux proposés dans cette invitation.",
+      "source": "Consigne du porteur de projet, 3 décembre 2026"
+    },
+    {
+      "id": "offre-001-missions",
+      "categorie": "offre-001",
+      "question": "Quelles sont les missions de l'hôte d'accueil ?",
+      "mots_cles": [
+        "missions",
+        "hote",
+        "accueil",
+        "accueillir",
+        "orienter",
+        "taches",
+        "off-001"
+      ],
+      "reponse": "Accueillir les visiteurs et les orienter vers les attractions, services et points d'information ; répondre aux questions sur les horaires, les services disponibles et le déroulement de la journée ; informer sur les conditions d'accès et les règles de sécurité ; contribuer à la gestion des flux aux heures de forte affluence ; remonter les incidents et les demandes particulières au responsable d'équipe ; veiller à la propreté et à la présentation des espaces d'accueil.",
+      "source": "Texte de l'offre OFF-001"
+    },
+    {
+      "id": "offre-001-profil",
+      "categorie": "offre-001",
+      "question": "Quel profil est recherché pour l'hôte d'accueil ?",
+      "mots_cles": [
+        "profil",
+        "qualites",
+        "requis",
+        "demande",
+        "experience",
+        "competences",
+        "off-001"
+      ],
+      "reponse": "Sens du contact et de l'écoute, aisance à l'oral ; capacité à rester calme et courtois en situation d'affluence ; français courant, anglais conversationnel apprécié, une autre langue est un plus ; disponibilité en soirée et le week-end ; première expérience en accueil, commerce ou animation appréciée, débutants acceptés.",
+      "source": "Texte de l'offre OFF-001"
+    },
+    {
+      "id": "offre-002-missions",
+      "categorie": "offre-002",
+      "question": "Quelles sont les missions de l'équipier de restauration ?",
+      "mots_cles": [
+        "missions",
+        "equipier",
+        "restauration",
+        "restaurant",
+        "cuisine",
+        "service",
+        "taches",
+        "off-002"
+      ],
+      "reponse": "Accueillir les visiteurs et présenter l'offre de restauration ; prendre les commandes et encaisser les paiements ; préparer et assembler les produits selon les fiches techniques ; assurer le service en salle et le débarrassage des tables ; respecter les règles d'hygiène et de sécurité alimentaire (HACCP) ; participer au nettoyage des espaces et du matériel en fin de service ; signaler les ruptures de stock au responsable de point de vente.",
+      "source": "Texte de l'offre OFF-002"
+    },
+    {
+      "id": "offre-002-profil",
+      "categorie": "offre-002",
+      "question": "Quel profil est recherché pour l'équipier de restauration ?",
+      "mots_cles": [
+        "profil",
+        "qualites",
+        "requis",
+        "demande",
+        "experience",
+        "competences",
+        "off-002"
+      ],
+      "reponse": "Sens du service et goût du contact ; capacité à travailler debout, en cadence soutenue, dans un environnement bruyant ; rigueur sur les règles d'hygiène alimentaire ; français courant, anglais conversationnel apprécié ; disponibilité en soirée, le week-end et les jours fériés ; expérience en restauration ou en vente appréciée, débutants acceptés.",
+      "source": "Texte de l'offre OFF-002"
+    },
+    {
+      "id": "offre-003-missions",
+      "categorie": "offre-003",
+      "question": "Quelles sont les missions du vendeur boutique ?",
+      "mots_cles": [
+        "missions",
+        "vendeur",
+        "boutique",
+        "magasin",
+        "vente",
+        "caisse",
+        "taches",
+        "off-003"
+      ],
+      "reponse": "Accueillir et conseiller les clients en boutique ; encaisser et gérer les transactions ; mettre en rayon, réassortir et assurer la présentation des produits ; participer aux inventaires et au suivi des stocks ; veiller à la propreté et à la sécurité du point de vente ; signaler les ruptures et les anomalies au responsable de boutique.",
+      "source": "Texte de l'offre OFF-003"
+    },
+    {
+      "id": "offre-003-profil",
+      "categorie": "offre-003",
+      "question": "Quel profil est recherché pour le vendeur boutique ?",
+      "mots_cles": [
+        "profil",
+        "qualites",
+        "requis",
+        "demande",
+        "experience",
+        "competences",
+        "off-003"
+      ],
+      "reponse": "Sens du service et goût du contact ; aisance en calcul et rigueur en tenue de caisse ; capacité à travailler debout et à un rythme soutenu ; français courant, anglais conversationnel apprécié ; disponibilité en soirée et le week-end ; expérience en vente appréciée, débutants acceptés.",
+      "source": "Texte de l'offre OFF-003"
+    },
+    {
+      "id": "conditions-01",
+      "categorie": "conditions",
+      "question": "Quel est le type de contrat ?",
+      "mots_cles": [
+        "contrat",
+        "cdd",
+        "cdi",
+        "saisonnier",
+        "duree",
+        "temps",
+        "off-001",
+        "off-002",
+        "off-003"
+      ],
+      "reponse": "Le contrat dépend de l'offre : CDI pour l'hôte d'accueil (OFF-001), CDD pour l'équipier de restauration (OFF-002), CDI pour le vendeur boutique (OFF-003).",
+      "source": "Texte des trois offres"
+    },
+    {
+      "id": "conditions-02",
+      "categorie": "conditions",
+      "question": "Où se trouvent les postes ?",
+      "mots_cles": [
+        "lieu",
+        "localisation",
+        "adresse",
+        "chessy",
+        "marne",
+        "vallee",
+        "site"
+      ],
+      "reponse": "L'hôte d'accueil et l'équipier de restauration sont basés à Chessy ; le vendeur boutique à Marne-la-Vallée.",
+      "source": "Texte des trois offres"
+    },
+    {
+      "id": "conditions-03",
+      "categorie": "conditions",
+      "question": "Faut-il de l'expérience ?",
+      "mots_cles": [
+        "experience",
+        "debutant",
+        "junior",
+        "diplome",
+        "accepte"
+      ],
+      "reponse": "Une expérience est appréciée sur les trois postes, mais les débutants sont acceptés sur chacun d'eux.",
+      "source": "Texte des trois offres"
+    },
+    {
+      "id": "conditions-04",
+      "categorie": "conditions",
+      "question": "Quelles langues faut-il parler ?",
+      "mots_cles": [
+        "langue",
+        "francais",
+        "anglais",
+        "bilingue",
+        "parler",
+        "conversationnel"
+      ],
+      "reponse": "Le français courant est nécessaire sur les trois postes. L'anglais conversationnel est apprécié ; sur le poste d'hôte d'accueil, une autre langue est un plus.",
+      "source": "Texte des trois offres"
+    },
+    {
+      "id": "conditions-05",
+      "categorie": "conditions",
+      "question": "Quelles sont les disponibilités demandées ?",
+      "mots_cles": [
+        "disponibilite",
+        "soir",
+        "soiree",
+        "week-end",
+        "weekend",
+        "ferie",
+        "horaires",
+        "temps partiel"
+      ],
+      "reponse": "Une disponibilité en soirée et le week-end est demandée sur les trois postes ; l'équipier de restauration doit aussi être disponible les jours fériés.",
+      "source": "Texte des trois offres"
+    },
+    {
+      "id": "conditions-06",
+      "categorie": "conditions",
+      "question": "Quel est le salaire ?",
+      "mots_cles": [
+        "salaire",
+        "remuneration",
+        "paie",
+        "paye",
+        "grille",
+        "combien",
+        "tarif",
+        "prime"
+      ],
+      "reponse": "Le salaire n'est pas communiqué dans le cadre de cette simulation — à voir avec le recruteur. Pour toute question, écrivez à assistance-recrutement@exemple.fr.",
+      "source": "Récapitulatif projet 5 (formule officielle imposée)"
+    },
+    {
+      "id": "donnees-01",
+      "categorie": "donnees",
+      "question": "Que faites-vous de mes données ?",
+      "mots_cles": [
+        "donnees",
+        "rgpd",
+        "personnelles",
+        "conservation",
+        "garder",
+        "effacer",
+        "supprimer",
+        "droits",
+        "rectifier"
+      ],
+      "reponse": "Vos données servent uniquement à traiter votre candidature. Vous disposez d'un droit d'accès, de rectification et d'effacement. En cas de refus, elles sont conservées trois mois puis purgées.",
+      "source": "Document des offres (brief) + récapitulatif projet 5"
+    },
+    {
+      "id": "donnees-02",
+      "categorie": "donnees",
+      "question": "Ma candidature est-elle évaluée automatiquement ?",
+      "mots_cles": [
+        "automatique",
+        "algorithme",
+        "note",
+        "scoring",
+        "classe",
+        "tri",
+        "robot",
+        "ia"
+      ],
+      "reponse": "Non. Aucune décision automatisée n'est prise sur votre candidature : la sélection ou le refus est toujours décidé et saisi par un recruteur.",
+      "source": "Document des offres (brief) + récapitulatif projet 5"
+    },
+    {
+      "id": "donnees-03",
+      "categorie": "donnees",
+      "question": "Qui contacter si j'ai un problème ?",
+      "mots_cles": [
+        "contact",
+        "assistance",
+        "probleme",
+        "joindre",
+        "ecrire",
+        "email",
+        "aide",
+        "bug"
+      ],
+      "reponse": "Écrivez à assistance-recrutement@exemple.fr. Cet assistant ne peut pas modifier une candidature ni transmettre un message au recruteur.",
+      "source": "Récapitulatif projet 5"
+    },
+    {
+      "id": "chatbot-01",
+      "categorie": "chatbot",
+      "question": "Est-ce que je parle à un humain ?",
+      "mots_cles": [
+        "humain",
+        "robot",
+        "bot",
+        "assistant",
+        "automatise",
+        "personne",
+        "qui es-tu"
+      ],
+      "reponse": "Vous échangez avec un assistant automatisé. Il répond uniquement à partir d'une FAQ validée et ne traite aucune donnée personnelle.",
+      "source": "Récapitulatif projet 5 (mention AI Act, article 50)"
+    }
+  ]
+}

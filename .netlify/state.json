@@ -1,0 +1,21 @@
+{
+	"geolocation": {
+		"data": {
+			"city": "Tours",
+			"country": {
+				"code": "FR",
+				"name": "France"
+			},
+			"subdivision": {
+				"code": "CVL",
+				"name": "Centre-Val de Loire"
+			},
+			"timezone": "Europe/Paris",
+			"latitude": 47.3983,
+			"longitude": 0.7037,
+			"postalCode": "37000"
+		},
+		"timestamp": 1796308399286
+	},
+	"dbConnectionString": "postgres://postgres@localhost:53340/postgres"
+}

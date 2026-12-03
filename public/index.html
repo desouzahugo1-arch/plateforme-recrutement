@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Disneyland Paris — Rejoignez-nous</title>
+  <link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/chatbot.css">
+</head>
+<body>
+  <header class="entete">
+    <h1>Trois métiers, un même univers</h1>
+    <p class="sous-titre">Découvrez nos offres et déposez votre candidature en quelques minutes.</p>
+  </header>
+
+  <main class="conteneur">
+    <section id="zone-offres" class="grille-offres">
+      <p class="chargement">Chargement des offres…</p>
+    </section>
+  </main>
+
+  <footer class="pied">
+    <p>Prototype de démonstration — données fictives</p>
+  </footer>
+
+  <script>
+    const zone = document.getElementById('zone-offres');
+
+    function carteOffre(o) {
+      return `
+        <article class="carte">
+          <span class="badge">${o.contrat || 'Contrat'}</span>
+          <h2>${o.intitule}</h2>
+          <p class="lieu">${o.lieu}</p>
+          <p class="ref">Réf. ${o.ref}</p>
+          <a class="bouton" href="/candidat?offre=${encodeURIComponent(o.ref)}">Postuler</a>
+        </article>`;
+    }
+
+    fetch('/.netlify/functions/offres')
+      .then((r) => r.json())
+      .then((data) => {
+        if (!data.offres || data.offres.length === 0) {
+          zone.innerHTML = '<p class="vide">Aucune offre publiée pour le moment.</p>';
+          return;
+        }
+        zone.innerHTML = data.offres.map(carteOffre).join('');
+      })
+      .catch(() => {
+        zone.innerHTML = '<p class="vide">Impossible de charger les offres.</p>';
+      });
+  </script>
+<script src="/js/chatbot.js" defer></script>
+<script src="/js/offres-liens.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+:root{--bleu:#1f4e79;--gris:#5a6570;--bord:#dde3ea;--fond:#f6f8fa}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1c2530;background:var(--fond);line-height:1.6}
+.entete{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.9rem 1.2rem;background:#fff;border-bottom:1px solid var(--bord)}
+.retour{color:var(--bleu);text-decoration:none;font-weight:600}
+.retour:hover{text-decoration:underline}
+.marque{color:var(--gris);font-size:.9rem}
+.conteneur{max-width:760px;margin:2rem auto 4rem;padding:0 1.2rem}
+.carte-offre{background:#fff;border:1px solid var(--bord);border-radius:10px;padding:1.6rem}
+h1{margin:0 0 .4rem;font-size:1.6rem;line-height:1.25}
+.meta{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 1.2rem;padding:0;list-style:none}
+.meta li{background:var(--fond);border:1px solid var(--bord);border-radius:999px;padding:.15rem .7rem;font-size:.85rem;color:var(--gris)}
+.meta li.ref{font-family:ui-monospace,Menlo,monospace;color:var(--bleu)}
+.bloc{margin-top:1.6rem;padding-top:1.2rem;border-top:1px solid var(--bord)}
+.bloc h2{font-size:1.05rem;margin:0 0 .6rem;color:var(--bleu);text-transform:uppercase;letter-spacing:.04em}
+.bloc ul{margin:0;padding-left:1.2rem}
+.bloc li{margin:.3rem 0}
+.actions{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:1.8rem}
+.bouton{display:inline-block;padding:.7rem 1.2rem;border-radius:8px;text-decoration:none;font-weight:600;font-size:.95rem}
+.bouton-principal{background:var(--bleu);color:#fff}
+.bouton-principal:hover{background:#173a5a}
+.bouton-secondaire{background:#fff;color:var(--bleu);border:1px solid var(--bleu)}
+.chargement{color:var(--gris)}
+.erreur{background:#fff;border:1px solid #e3b4b4;border-left:4px solid #c0392b;border-radius:8px;padding:1rem 1.2rem}
+@media(max-width:520px){h1{font-size:1.3rem}.carte-offre{padding:1.1rem}}
