@@ -1,17 +1,717 @@
+cat > public/recruteur.html <<'HTML'
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Recruteur — Portail de recrutement</title>
-  <link rel="stylesheet" href="/css/style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Espace recruteur — Candidatures</title>
+<style>
+:root{--bd:#d8dce3;--tx:#1c2430;--mu:#68727f;--ac:#1f5fbf;--al:#b3261e;--bg:#f6f7f9}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--tx);background:var(--bg)}
+header{background:#fff;border-bottom:1px solid var(--bd);padding:14px 20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+h1{font-size:17px;margin:0;font-weight:600}
+main{padding:20px;max-width:1300px;margin:0 auto}
+.carte{background:#fff;border:1px solid var(--bd);border-radius:10px;padding:20px}
+#ecran-cle{max-width:420px;margin:12vh auto}
+label{display:block;font-size:13px;color:var(--mu);margin:12px 0 4px}
+input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--bd);border-radius:7px;font:inherit;background:#fff;color:var(--tx)}
+button{padding:9px 16px;border:1px solid var(--ac);background:var(--ac);color:#fff;border-radius:7px;font:inherit;cursor:pointer}
+button.sec{background:#fff;color:var(--tx);border-color:var(--bd)}
+button:disabled{opacity:.55;cursor:default}
+.barre{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:16px}
+.barre>div{flex:1 1 170px}
+table{width:100%;border-collapse:collapse;background:#fff;font-size:14px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:top}
+th{background:#fafbfc;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mu);font-weight:600}
+tbody tr:hover{background:#fafbfc}
+.tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;border:1px solid var(--bd);background:#f2f4f7;white-space:nowrap}
+.tag.recue{background:#eef4ff;border-color:#c3d7f7;color:#14417f}
+.tag.etude{background:#fff6e5;border-color:#f0d9a8;color:#7a5200}
+.tag.entretien{background:#eaf6ee;border-color:#b9dfc6;color:#1d5c33}
+.tag.retenue{background:#e7f6ec;border-color:#a9dcbb;color:#14602f}
+.tag.refusee{background:#fdeceb;border-color:#f3c2be;color:#8c1d16}
+.alerte{color:var(--al);font-weight:600}
+.mu{color:var(--mu)}
+#modale{position:fixed;inset:0;background:rgba(20,26,34,.45);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+#modale.on{display:flex}
+#modale .carte{width:100%;max-width:520px;max-height:90vh;overflow:auto}
+.msg{padding:10px 12px;border-radius:7px;margin:12px 0;font-size:14px}
+.msg.err{background:#fdeceb;color:#8c1d16;border:1px solid #f3c2be}
+.msg.ok{background:#e7f6ec;color:#14602f;border:1px solid #a9dcbb}
+.pied{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+.compte{font-size:13px;color:var(--mu)}
+</style>
 </head>
 <body>
-  <main style="max-width:900px;margin:0 auto;padding:2rem 1.5rem;">
-    <p class="kicker" style="color:#5A6B85;">Espace recruteur</p>
-    <h1>Tableau de bord</h1>
-    <p>Page en construction — le tableau des candidatures arrive à l'étape suivante.</p>
-    <p><a href="/">← Retour à l'accueil</a></p>
+
+<div id="ecran-cle" class="carte">
+  <h1>Espace recruteur</h1>
+  <p class="mu" style="font-size:14px">Accès réservé. La clé n'est conservée que le temps de votre session de navigation.</p>
+  <label for="cle">Clé d'administration</label>
+  <input id="cle" type="password" autocomplete="off" placeholder="ADMIN_KEY">
+  <div id="cle-msg"></div>
+  <div class="pied"><button id="btn-cle">Entrer</button></div>
+</div>
+
+<div id="ecran-app" hidden>
+  <header>
+    <h1>Candidatures</h1>
+    <span class="compte" id="compte"></span>
+    <span style="flex:1"></span>
+    <button class="sec" id="btn-refresh">Rafraîchir</button>
+    <button class="sec" id="btn-quit">Quitter</button>
+  </header>
+  <main>
+    <div id="flash"></div>
+    <div class="barre">
+      <div>
+        <label for="f-statut">Statut</label>
+        <select id="f-statut"><option value="">Tous</option></select>
+      </div>
+      <div>
+        <label for="f-offre">Offre</label>
+        <select id="f-offre"><option value="">Toutes</option></select>
+      </div>
+      <div>
+        <label for="f-alerte">Ancienneté</label>
+        <select id="f-alerte">
+          <option value="">Toutes</option>
+          <option value="14">Sans réponse depuis 14 j ou plus</option>
+        </select>
+      </div>
+      <div style="flex:2 1 240px">
+        <label for="f-q">Recherche</label>
+        <input id="f-q" type="search" placeholder="Nom, prénom, n° de dossier, e-mail">
+      </div>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Dossier</th><th>Candidat</th><th>Offre</th><th>Reçue le</th>
+          <th>Statut</th><th>Décidé par</th><th>Décidé le</th><th>Motif</th><th></th>
+        </tr>
+      </thead>
+      <tbody id="corps"></tbody>
+    </table>
+    <p class="mu" style="font-size:13px;margin-top:14px">
+      Le signalement « sans réponse depuis 14 j » est une alerte interne : aucune décision n'est prise automatiquement.
+    </p>
   </main>
+</div>
+
+<div id="modale">
+  <div class="carte">
+    <h1 id="m-titre">Modifier le statut</h1>
+    <p class="mu" id="m-sous" style="font-size:14px;margin-top:6px"></p>
+    <label for="m-statut">Nouveau statut</label>
+    <select id="m-statut"></select>
+    <label for="m-motif">Motif</label>
+    <textarea id="m-motif" rows="3" placeholder="Obligatoire pour tout statut autre que « Reçue »"></textarea>
+    <label for="m-par">Décidé par</label>
+    <input id="m-par" type="text" placeholder="Votre nom" autocomplete="off">
+    <div id="m-msg"></div>
+    <div class="pied">
+      <button class="sec" id="m-annuler">Annuler</button>
+      <button id="m-save">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  var CLE_SESSION = 'projet5.adminKey';
+  var RECRUTEUR_SESSION = 'projet5.recruteur';
+  var DELAI = 14;
+  var STATUTS = ['Reçue','En étude','Entretien','Retenue','Refusée'];
+
+  var cle = '';
+  var donnees = [];
+  var courant = null;
+
+  function $(s){ return document.querySelector(s); }
+  function el(t,c,x){ var e=document.createElement(t); if(c) e.className=c; if(x!=null) e.textContent=x; return e; }
+
+  function champ(o, noms){
+    for (var i=0;i<noms.length;i++){
+      var v = o[noms[i]];
+      if (v !== undefined && v !== null && v !== '') return v;
+    }
+    return '';
+  }
+
+  function txt(v){
+    if (v === null || v === undefined) return '';
+    if (Array.isArray(v)) {
+      return v.map(function(x){
+        if (x && typeof x === 'object') return x.name || x.filename || '';
+        return String(x);
+      }).join(', ');
+    }
+    if (typeof v === 'object') {
+      return v.intitule || v['Intitulé'] || v.ref || v['Réf'] || v.name || v.label || '';
+    }
+    return String(v);
+  }
+
+  function dateVal(s){
+    if (!s) return null;
+    if (s instanceof Date) return isNaN(s.getTime()) ? null : s;
+    var m = String(s).match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+    if (m) return new Date(+m[3], +m[2]-1, +m[1]);
+    var d = new Date(s);
+    return isNaN(d.getTime()) ? null : d;
+  }
+
+  function joursDepuis(d){
+    if (!d) return null;
+    return Math.floor((Date.now() - d.getTime()) / 86400000);
+  }
+
+  function fr(d){
+    return d ? d.toLocaleDateString('fr-FR') : '—';
+  }
+
+  function classeStatut(s){
+    var k = String(s||'').toLowerCase();
+    if (k.indexOf('refus') === 0) return 'refusee';
+    if (k.indexOf('retenue') === 0) return 'retenue';
+    if (k.indexOf('entretien') === 0) return 'entretien';
+    if (k.indexOf('étude') >= 0 || k.indexOf('etude') >= 0) return 'etude';
+    return 'recue';
+  }
+
+  function normaliser(brut){
+    var o = brut && brut.fields ? Object.assign({}, brut.fields, { id: brut.id }) : (brut || {});
+    var recue = dateVal(champ(o, ['recueLe','recue_le','Reçue le','Recu le','Reçu le','recuLe','dateReception','date']));
+    return {
+      id: txt(champ(o, ['id','recordId','ID'])),
+      dossier: txt(champ(o, ['dossier','Dossier','N° dossier','Numéro','numero','num'])),
+      nom: txt(champ(o, ['nom','Nom'])),
+      prenom: txt(champ(o, ['prenom','Prénom','Prenom'])),
+      email: txt(champ(o, ['email','Email','E-mail','mail'])),
+      telephone: txt(champ(o, ['telephone','Téléphone','tel'])),
+      offre: txt(champ(o, ['offre','Offre','offreIntitule','intitule','poste','Offre intitulé'])),
+      offreRef: txt(champ(o, ['offreRef','refOffre','Réf offre','ref'])),
+      recue: recue,
+      statut: txt(champ(o, ['statut','Statut'])) || 'Reçue',
+      decidePar: txt(champ(o, ['decidePar','Décidé par','decide_par'])),
+      decideLe: dateVal(champ(o, ['decideLe','Décidé le','decide_le'])),
+      motif: txt(champ(o, ['motif','Motif'])),
+    cvNom: txt(champ(o, ['cvNom','cv_nom'])),
+    cvUrl: txt(champ(o, ['cvUrl','cv_url'])),
+    message: txt(champ(o, ['message','Message'])),
+    consentement: !!champ(o, ['consentement','Consentement RGPD','consentementRGPD']),
+    purgeLe: dateVal(champ(o, ['purgeLe','Purge le','purge_le']))
+    };
+  }
+
+  function message(zone, type, texte){
+    zone.className = 'msg ' + type;
+    zone.textContent = texte;
+  }
+
+  function flash(texte){
+    var z = $('#flash');
+    if (!texte) { z.innerHTML = ''; return; }
+    message(z, 'ok', texte);
+    setTimeout(function(){ z.innerHTML = ''; }, 6000);
+  }
+
+  function deconnecter(motif){
+    cle = '';
+    sessionStorage.removeItem(CLE_SESSION);
+    $('#ecran-app').hidden = true;
+    $('#ecran-cle').hidden = false;
+    if (motif) message($('#cle-msg'), 'err', motif);
+  }
+
+  function charger(){
+    var r = fetch('/.netlify/functions/candidatures', { headers: { 'x-admin-key': cle } })
+      .then(function(rep){
+        if (rep.status === 401) { deconnecter('Clé refusée par le serveur.'); return null; }
+        if (!rep.ok) throw new Error('HTTP ' + rep.status);
+        return rep.json();
+      })
+      .then(function(d){
+        if (!d) return;
+        var liste = Array.isArray(d) ? d
+          : (d.candidatures || d.records || d.data || d.items || d.resultats || []);
+        donnees = liste.map(normaliser);
+        remplirFiltres();
+        rendre();
+      })
+      .catch(function(e){
+        message($('#flash'), 'err', 'Chargement impossible : ' + e.message);
+      });
+    return r;
+  }
+
+  function remplirFiltres(){
+    var fs = $('#f-statut'), fo = $('#f-offre');
+    var s0 = fs.value, o0 = fo.value;
+
+    var stats = STATUTS.slice();
+    donnees.forEach(function(c){
+      if (c.statut && stats.indexOf(c.statut) === -1) stats.push(c.statut);
+    });
+    fs.innerHTML = '';
+    fs.appendChild(el('option', null, 'Tous')).value = '';
+    stats.forEach(function(s){
+      var op = el('option', null, s); op.value = s; fs.appendChild(op);
+    });
+    fs.value = stats.indexOf(s0) >= 0 ? s0 : '';
+
+    var offres = [];
+    donnees.forEach(function(c){
+      var l = c.offre || c.offreRef;
+      if (l && offres.indexOf(l) === -1) offres.push(l);
+    });
+    offres.sort();
+    fo.innerHTML = '';
+    fo.appendChild(el('option', null, 'Toutes')).value = '';
+    offres.forEach(function(s){
+      var op = el('option', null, s); op.value = s; fo.appendChild(op);
+    });
+    fo.value = offres.indexOf(o0) >= 0 ? o0 : '';
+  }
+
+  function filtrer(){
+    var fs = $('#f-statut').value;
+    var fo = $('#f-offre').value;
+    var fa = $('#f-alerte').value;
+    var q = $('#f-q').value.trim().toLowerCase();
+
+    return donnees.filter(function(c){
+      if (fs && c.statut !== fs) return false;
+      if (fo && (c.offre || c.offreRef) !== fo) return false;
+      if (fa === '14') {
+        var j = joursDepuis(c.recue);
+        var enAttente = /^(Reçue|En étude)$/i.test(c.statut);
+        if (!(enAttente && j !== null && j >= DELAI)) return false;
+      }
+      if (q) {
+        var sac = [c.dossier, c.nom, c.prenom, c.email, c.offre, c.offreRef]
+          .join(' ').toLowerCase();
+        if (sac.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+  }
+
+  function rendre(){
+    var corps = $('#corps');
+    corps.innerHTML = '';
+    var liste = filtrer();
+
+    var enAttente = donnees.filter(function(c){
+      return /^(Reçue|En étude)$/i.test(c.statut);
+    }).length;
+    var alertes = donnees.filter(function(c){
+      var j = joursDepuis(c.recue);
+      return /^(Reçue|En étude)$/i.test(c.statut) && j !== null && j >= DELAI;
+    }).length;
+
+    $('#compte').textContent = donnees.length + ' candidature(s) · '
+      + enAttente + ' en attente · ' + alertes + ' alerte(s) 14 j';
+
+    if (!liste.length) {
+      var tr = el('tr');
+      var td = el('td', 'mu', 'Aucune candidature ne correspond aux filtres.');
+      td.colSpan = 9;
+      tr.appendChild(td);
+      corps.appendChild(tr);
+      return;
+    }
+
+    liste.forEach(function(c){
+      var tr = el('tr');
+
+      tr.appendChild(el('td', null, c.dossier || '—'));
+
+      var tdC = el('td');
+      tdC.appendChild(el('div', null, ((c.prenom || '') + ' ' + (c.nom || '')).trim() || '—'));
+      if (c.email) tdC.appendChild(el('div', 'mu', c.email));
+      tr.appendChild(tdC);
+
+      tr.appendChild(el('td', null, c.offre || c.offreRef || '—'));
+
+      var tdR = el('td');
+      tdR.appendChild(el('div', null, fr(c.recue)));
+      var j = joursDepuis(c.recue);
+      if (j !== null && /^(Reçue|En étude)$/i.test(c.statut) && j >= DELAI) {
+        tdR.appendChild(el('div', 'alerte', j + ' j sans réponse'));
+      } else if (j !== null) {
+        tdR.appendChild(el('div', 'mu', j + ' j'));
+      }
+      tr.appendChild(tdR);
+
+      var tdS = el('td');
+      tdS.appendChild(el('span', 'tag ' + classeStatut(c.statut), c.statut || '—'));
+      tr.appendChild(tdS);
+
+      tr.appendChild(el('td', null, c.decidePar || '—'));
+      tr.appendChild(el('td', null, fr(c.decideLe)));
+
+      var tdM = el('td');
+      tdM.textContent = c.motif || '—';
+      tdM.style.maxWidth = '220px';
+      tr.appendChild(tdM);
+
+      var tdA = el('td');
+      var b = el('button', 'sec', 'Modifier');
+      var bf = el('button', 'sec', 'Voir la fiche'); bf.addEventListener('click', function(){ ouvrirFiche(c); }); tdA.appendChild(bf);
+      b.addEventListener('click', function(){ ouvrir(c); });
+      tdA.appendChild(b);
+      tr.appendChild(tdA);
+
+      corps.appendChild(tr);
+    });
+  }
+
+  function ouvrir(c){
+    courant = c;
+    $('#m-titre').textContent = 'Dossier ' + (c.dossier || '—');
+    $('#m-sous').textContent = ((c.prenom || '') + ' ' + (c.nom || '')).trim()
+      + (c.offre ? ' — ' + c.offre : '');
+
+    var sel = $('#m-statut');
+    sel.innerHTML = '';
+    STATUTS.forEach(function(s){
+      var op = el('option', null, s); op.value = s; sel.appendChild(op);
+    });
+    if (STATUTS.indexOf(c.statut) === -1 && c.statut) {
+      var op = el('option', null, c.statut); op.value = c.statut; sel.appendChild(op);
+    }
+    sel.value = c.statut || 'Reçue';
+
+    $('#m-motif').value = c.motif || '';
+    $('#m-par').value = sessionStorage.getItem(RECRUTEUR_SESSION) || c.decidePar || '';
+    $('#m-msg').className = '';
+    $('#m-msg').textContent = '';
+    $('#modale').classList.add('on');
+    $('#m-par').focus();
+  }
+
+  function fermer(){
+    $('#modale').classList.remove('on');
+    courant = null;
+  }
+
+  function enregistrer(){
+    if (!courant) return;
+    var statut = $('#m-statut').value;
+    var motif = $('#m-motif').value.trim();
+    var decidePar = $('#m-par').value.trim();
+    var zone = $('#m-msg');
+
+    if (!decidePar) {
+      message(zone, 'err', 'Indiquez votre nom : il est enregistré dans la trace d’audit.');
+      return;
+    }
+    if (statut !== 'Reçue' && !motif) {
+      message(zone, 'err', 'Un motif est obligatoire pour ce statut.');
+      return;
+    }
+
+    var btn = $('#m-save');
+    btn.disabled = true;
+
+    fetch('/.netlify/functions/statut', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-admin-key': cle },
+      body: JSON.stringify({
+        id: courant.id,
+        dossier: courant.dossier,
+        statut: statut,
+        motif: motif,
+        decidePar: decidePar
+      })
+    })
+    .then(function(rep){
+      return rep.json().catch(function(){ return {}; }).then(function(d){
+        if (!rep.ok) throw new Error(d.error || ('HTTP ' + rep.status));
+        return d;
+      });
+    })
+    .then(function(){
+      sessionStorage.setItem(RECRUTEUR_SESSION, decidePar);
+      fermer();
+      return charger().then(function(){
+        flash('Dossier ' + (courant ? courant.dossier : '') + ' mis à jour : ' + statut);
+      });
+    })
+    .catch(function(e){
+      message(zone, 'err', 'Échec : ' + e.message);
+    })
+    .then(function(){ btn.disabled = false; });
+  }
+
+  function entrer(){
+    var v = $('#cle').value.trim();
+    if (!v) { message($('#cle-msg'), 'err', 'Saisissez la clé.'); return; }
+    cle = v;
+    $('#cle-msg').className = '';
+    $('#cle-msg').textContent = '';
+    $('#ecran-cle').hidden = true;
+    $('#ecran-app').hidden = false;
+    sessionStorage.setItem(CLE_SESSION, v);
+    charger();
+  }
+
+  $('#btn-cle').addEventListener('click', entrer);
+  $('#cle').addEventListener('keydown', function(e){ if (e.key === 'Enter') entrer(); });
+  $('#btn-refresh').addEventListener('click', function(){ flash(''); charger(); });
+  $('#btn-quit').addEventListener('click', function(){ deconnecter(''); });
+  $('#m-annuler').addEventListener('click', fermer);
+  $('#m-save').addEventListener('click', enregistrer);
+  $('#f-statut').addEventListener('change', rendre);
+  $('#f-offre').addEventListener('change', rendre);
+  $('#f-alerte').addEventListener('change', rendre);
+  $('#f-q').addEventListener('input', rendre);
+
+  var memo = sessionStorage.getItem(CLE_SESSION);
+  if (memo) {
+    cle = memo;
+    $('#ecran-cle').hidden = true;
+    $('#ecran-app').hidden = false;
+    charger();
+  }
+})();
+
+/* ---- Fiche candidat (lecture seule) ---- */
+window.ouvrirFiche = function(c){
+  c = c || {};
+  var box = document.getElementById('fiche');
+  if (!box) {
+    var st = document.createElement('style');
+    st.textContent = '#fiche{position:fixed;inset:0;background:rgba(4,10,30,.72);display:none;align-items:center;justify-content:center;z-index:9999;padding:20px}'
+      + '#fiche.on{display:flex}'
+      + '#fiche .boite{background:#0e1a3a;color:#e8eefc;border:1px solid #2a3d6b;border-radius:14px;max-width:640px;width:100%;max-height:86vh;overflow:auto;padding:22px 24px}'
+      + '#fiche h3{margin:0 0 4px;font-size:18px}'
+      + '#fiche .sous{color:#9fb0d0;font-size:13px;margin-bottom:16px}'
+      + '#fiche .ligne{margin:0 0 12px;font-size:14px;line-height:1.5}'
+      + '#fiche .lab{display:block;color:#8fa3c8;font-size:11px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px}'
+      + '#fiche a{color:#8ec5ff}'
+      + '#fiche .msg{white-space:pre-wrap;background:#0a142e;border:1px solid #24365f;border-radius:8px;padding:10px 12px}'
+      + '#fiche .pied{margin-top:18px;text-align:right}';
+    document.head.appendChild(st);
+    box = document.createElement('div');
+    box.id = 'fiche';
+    box.innerHTML = '<div class="boite"><h3 id="fi-titre"></h3><div class="sous" id="fi-sous"></div><div id="fi-corps"></div><div class="pied"><button class="sec" id="fi-fermer" type="button">Fermer</button></div></div>';
+    document.body.appendChild(box);
+    box.addEventListener('click', function(e){
+      if (e.target === box || e.target.id === 'fi-fermer') box.classList.remove('on');
+    });
+    document.addEventListener('keydown', function(e){
+      if (e.key === 'Escape') box.classList.remove('on');
+    });
+  }
+
+  function dateLisible(v){
+    if (!v) return '';
+    var d = new Date(v);
+    if (isNaN(d.getTime())) return String(v);
+    return d.toLocaleDateString('fr-FR') + ' a ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  }
+  function ligne(lab){
+    var d = document.createElement('div'); d.className = 'ligne';
+    var l = document.createElement('span'); l.className = 'lab'; l.textContent = lab;
+    d.appendChild(l); return d;
+  }
+  function texte(lab, val){
+    var d = ligne(lab); var s = document.createElement('span');
+    s.textContent = (val === undefined || val === null || val === '') ? '-' : String(val);
+    d.appendChild(s); return d;
+  }
+  function lien(lab, href, val){
+    var d = ligne(lab);
+    if (!href) { var s = document.createElement('span'); s.textContent = '-'; d.appendChild(s); return d; }
+    var a = document.createElement('a'); a.href = href; a.textContent = val; d.appendChild(a); return d;
+  }
+
+  document.getElementById('fi-titre').textContent = 'Dossier ' + (c.dossier || '-');
+  document.getElementById('fi-sous').textContent = ((c.prenom || '') + ' ' + (c.nom || '')).trim()
+    + (c.offre ? ' - ' + c.offre : '');
+
+  var corps = document.getElementById('fi-corps');
+  corps.innerHTML = '';
+  corps.appendChild(lien('E-mail', c.email ? 'mailto:' + c.email : '', c.email));
+  corps.appendChild(lien('Telephone', c.telephone ? 'tel:' + c.telephone : '', c.telephone));
+
+  var dCv = ligne('CV');
+  if (c.cvUrl) {
+    var a = document.createElement('a');
+    a.href = c.cvUrl; a.target = '_blank'; a.rel = 'noopener';
+    a.textContent = 'Ouvrir ' + (c.cvNom || 'le CV');
+    dCv.appendChild(a);
+  } else {
+    var s2 = document.createElement('span'); s2.textContent = 'Aucun CV'; dCv.appendChild(s2);
+  }
+  corps.appendChild(dCv);
+
+  var dM = ligne('Message de motivation');
+  var p = document.createElement('div'); p.className = 'msg';
+  p.textContent = c.message || 'Aucun message';
+  dM.appendChild(p); corps.appendChild(dM);
+
+  corps.appendChild(texte('Statut', c.statut));
+  corps.appendChild(texte('Recue le', dateLisible(c.recue)));
+
+  box.classList.add('on');
+};
+
+</script>
+
+<style>
+#invBtn{position:fixed;right:22px;bottom:22px;z-index:99997;background:#2f6fed;color:#fff;border:0;border-radius:10px;padding:12px 18px;font-size:14px;font-weight:600;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+#invBtn:hover{background:#2559c4}
+#inv{position:fixed;inset:0;background:rgba(4,10,30,.72);display:none;align-items:center;justify-content:center;z-index:99999;padding:20px}
+#inv.on{display:flex}
+#inv .boite{background:#0e1a3a;color:#e8eefc;border:1px solid #2a3d6b;border-radius:14px;max-width:560px;width:100%;max-height:88vh;overflow:auto;padding:22px 24px}
+#inv h3{margin:0 0 14px;font-size:18px}
+#inv label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#8fa3c8;margin:12px 0 4px}
+#inv select,#inv input,#inv textarea{width:100%;box-sizing:border-box;background:#0a142e;color:#e8eefc;border:1px solid #24365f;border-radius:8px;padding:9px 10px;font-size:14px;font-family:inherit}
+#inv textarea{min-height:90px;resize:vertical}
+#inv .rangee{display:flex;gap:12px}
+#inv .rangee>div{flex:1}
+#inv .pied{margin-top:18px;display:flex;justify-content:flex-end;gap:10px}
+#inv button{border:0;border-radius:8px;padding:10px 16px;font-size:14px;cursor:pointer}
+#inv .annuler{background:#24365f;color:#e8eefc}
+#inv .envoyer{background:#2f6fed;color:#fff;font-weight:600}
+#inv .envoyer[disabled]{opacity:.55;cursor:default}
+#invMsg{margin-top:14px;font-size:13px;line-height:1.5}
+#invMsg.err{color:#ff9b9b}
+#invMsg.ok{color:#8fe0a8}
+</style>
+<button id="invBtn" type="button">Inviter a un entretien</button>
+<div id="inv">
+  <div class="boite">
+    <h3>Inviter un candidat a un entretien</h3>
+    <label for="invCle">Cle admin</label><input id="invCle" type="password">
+    <label for="invCand">Candidat</label><select id="invCand"></select>
+    <div class="rangee"><div><label for="invDate">Date</label><input id="invDate" type="date"></div><div><label for="invHeure">Heure</label><input id="invHeure" type="time"></div></div>
+    <label for="invLieu">Lieu</label><input id="invLieu" type="text">
+    <label for="invRecruteur">Recruteur</label><input id="invRecruteur" type="text">
+    <label for="invTexte">Message</label><textarea id="invTexte"></textarea>
+    <div id="invMsg"></div>
+    <div class="pied"><button class="annuler" id="invFermer" type="button">Fermer</button><button class="envoyer" id="invEnvoyer" type="button">Envoyer l invitation</button></div>
+  </div>
+</div>
+<script>
+(function () {
+  'use strict';
+  var API_C = '/.netlify/functions/candidatures';
+  var API_I = '/.netlify/functions/invitation';
+  var cache = [];
+  var box = document.getElementById('inv');
+  var btn = document.getElementById('invBtn');
+  var sel = document.getElementById('invCand');
+  var msg = document.getElementById('invMsg');
+  var bouton = document.getElementById('invEnvoyer');
+  var champCle = document.getElementById('invCle');
+  if (!box || !btn) { console.log('PANNEAU INV : elements absents du DOM'); return; }
+  console.log('PANNEAU INV CHARGE');
+
+  function dire(t, ok) { msg.textContent = t; msg.className = ok ? 'ok' : 'err'; }
+
+  function extraire(d) {
+    var liste = [];
+    (function cherche(x) {
+      if (!x || liste.length) return;
+      if (Array.isArray(x)) {
+        if (x.length && x[0] && typeof x[0] === 'object') { liste = x; return; }
+        for (var i = 0; i < x.length; i++) cherche(x[i]);
+        return;
+      }
+      if (typeof x === 'object') {
+        for (var k in x) if (Object.prototype.hasOwnProperty.call(x, k)) cherche(x[k]);
+      }
+    })(d);
+    return liste;
+  }
+
+  function remplir(liste) {
+    cache = liste.filter(function (c) { return c && (c.email || c.Email); });
+    sel.innerHTML = '';
+    if (!cache.length) { dire('Aucune candidature avec adresse e-mail.', false); return; }
+    cache.forEach(function (c, n) {
+      var o = document.createElement('option');
+      o.value = String(n);
+      o.textContent = 'Dossier ' + (c.dossier || '?') + ' - '
+        + (((c.prenom || '') + ' ' + (c.nom || '')).trim())
+        + ' (' + (c.statut || '') + ')';
+      sel.appendChild(o);
+    });
+    bouton.disabled = false;
+    dire(cache.length + ' candidat(s) disponible(s).', true);
+  }
+
+  function charger() {
+    var k = champCle.value.trim();
+    if (!k) { dire('Colle ta cle admin dans le champ ci-dessus.', false); return; }
+    dire('Chargement...', true);
+    bouton.disabled = true;
+    sel.innerHTML = '';
+    fetch(API_C, { headers: { 'x-admin-key': k } })
+      .then(function (r) { return r.text().then(function (t) { return { code: r.status, t: t }; }); })
+      .then(function (res) {
+        if (res.code === 401 || res.code === 403) { dire('Cle refusee par le serveur (401).', false); return; }
+        var d;
+        try { d = JSON.parse(res.t); } catch (e) { dire('Reponse non JSON (HTTP ' + res.code + ').', false); return; }
+        if (res.code !== 200) { dire('HTTP ' + res.code + ' : ' + (d.erreur || d.error || 'erreur'), false); return; }
+        var liste = extraire(d);
+        if (!liste.length) { dire('Aucun tableau trouve. Debut : ' + res.t.slice(0, 140), false); return; }
+        remplir(liste);
+      })
+      .catch(function () { dire('Reseau : la fonction candidatures ne repond pas.', false); });
+  }
+
+  function ouvrir() {
+    box.classList.add('on');
+    if (!champCle.value) champCle.value = sessionStorage.getItem('CLE_SESSION') || '';
+    dire('', true);
+    if (champCle.value) charger(); else dire('Colle ta cle admin dans le champ ci-dessus.', false);
+  }
+  function fermer() { box.classList.remove('on'); }
+
+  btn.addEventListener('click', ouvrir);
+  document.getElementById('invFermer').addEventListener('click', fermer);
+  box.addEventListener('click', function (e) { if (e.target === box) fermer(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') fermer(); });
+  champCle.addEventListener('change', charger);
+
+  bouton.addEventListener('click', function () {
+    var c = cache[Number(sel.value)];
+    if (!c) { dire('Selectionne un candidat.', false); return; }
+    var date = document.getElementById('invDate').value;
+    var heure = document.getElementById('invHeure').value;
+    var lieu = document.getElementById('invLieu').value.trim();
+    var recruteur = document.getElementById('invRecruteur').value.trim();
+    var texte = document.getElementById('invTexte').value.trim();
+    if (!date || !heure) { dire('Date et heure sont obligatoires.', false); return; }
+    if (!recruteur) { dire('Indique ton nom : il sera enregistre dans la fiche.', false); return; }
+    bouton.disabled = true;
+    dire('Envoi en cours...', true);
+    fetch(API_I, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-admin-key': champCle.value.trim() },
+      body: JSON.stringify({ id: c.id || c.recordId || '', date: date, heure: heure, lieu: lieu, message: texte, decidePar: recruteur })
+    })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (res) {
+        if (!res.ok) { dire('Echec : ' + (res.j.erreur || 'erreur inconnue'), false); bouton.disabled = false; return; }
+        dire('Invitation envoyee. Statut passe a ' + (res.j.statut || 'Entretien') + '.', true);
+        setTimeout(fermer, 1800);
+      })
+      .catch(function () { dire('Echec reseau : la fonction invitation n a pas repondu.', false); bouton.disabled = false; });
+  });
+})();
+</script>
 </body>
 </html>
+<script>
+
+

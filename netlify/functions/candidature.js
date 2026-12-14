@@ -99,6 +99,23 @@ exports.handler = async (event) => {
       return json(502, { error: 'Envoi du CV impossible, candidature annulee' });
     }
 
+    try {
+      const rWh = await fetch(process.env.MAKE_WEBHOOK_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          type: 'accuse_reception',
+          dossier: cree.fields['N° dossier'] || cree.id,
+          prenom: prenom,
+          nom: nom,
+          email: email,
+          offre: (offre[0] && offre[0].fields && offre[0].fields['Intitulé']) || ''
+        })
+      });
+      console.log('[candidature] webhook accuse =', rWh.status);
+    } catch (e) {
+      console.error('[candidature] webhook accuse echoue :', e.message);
+    }
     return json(201, {
       reference: cree.fields['N° dossier'] || cree.id,
       id: cree.id,

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suivi de candidature</title>
+<style>
+  :root { --bleu:#1f4e79; --gris:#5a6672; --bord:#d8dee5; --fond:#f4f6f8; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--fond); color:#1c2530; }
+  .carte { max-width:520px; margin:48px auto; background:#fff; border:1px solid var(--bord); border-radius:10px; padding:32px; }
+  h1 { font-size:1.5rem; margin:0 0 8px; color:var(--bleu); }
+  .aide { color:var(--gris); font-size:.92rem; line-height:1.5; margin:0 0 24px; }
+  label { display:block; font-size:.85rem; font-weight:600; margin:0 0 6px; }
+  input { width:100%; padding:10px 12px; border:1px solid var(--bord); border-radius:6px; font-size:1rem; margin-bottom:16px; }
+  input:focus { outline:2px solid var(--bleu); outline-offset:1px; border-color:var(--bleu); }
+  button { width:100%; padding:12px; background:var(--bleu); color:#fff; border:0; border-radius:6px; font-size:1rem; font-weight:600; cursor:pointer; }
+  button:disabled { opacity:.6; cursor:progress; }
+  .message { margin:18px 0 0; font-size:.92rem; min-height:1.2em; }
+  .message.erreur { color:#b3261e; }
+  .resultat { margin-top:22px; border-top:1px solid var(--bord); padding-top:18px; }
+  .ligne { display:flex; justify-content:space-between; gap:16px; margin:0 0 10px; font-size:.95rem; }
+  .cle { color:var(--gris); }
+  .val { font-weight:600; text-align:right; }
+  .mentions { margin-top:26px; font-size:.78rem; color:var(--gris); line-height:1.5; }
+</style>
+</head>
+<body>
+<main class="carte">
+  <h1>Suivre ma candidature</h1>
+  <p class="aide">Saisissez le numero de dossier recu lors de votre candidature, puis l'adresse e-mail que vous avez utilisee.</p>
+
+  <form id="form-suivi" novalidate>
+    <label for="dossier">Numero de dossier</label>
+    <input id="dossier" name="dossier" type="text" inputmode="numeric" placeholder="10" autocomplete="off" required>
+    <label for="email">Adresse e-mail</label>
+    <input id="email" name="email" type="email" autocomplete="email" required>
+    <button type="submit" id="bouton">Consulter</button>
+  </form>
+
+  <p id="message" class="message" role="status" aria-live="polite"></p>
+
+  <div id="resultat" class="resultat" hidden>
+    <p class="ligne"><span class="cle">Dossier</span><span class="val" id="r-dossier"></span></p>
+    <p class="ligne"><span class="cle">Poste</span><span class="val" id="r-offre"></span></p>
+    <p class="ligne"><span class="cle">Statut</span><span class="val" id="r-statut"></span></p>
+    <p class="ligne"><span class="cle">Recue le</span><span class="val" id="r-date"></span></p>
+  </div>
+
+  <p class="mentions">Vos donnees sont consultees uniquement pour vous informer du suivi de votre candidature et ne sont ni conservees ni journalisees par cette page.</p>
+</main>
+
+<script>
+(function () {
+  var form = document.getElementById('form-suivi');
+  var bouton = document.getElementById('bouton');
+  var message = document.getElementById('message');
+  var resultat = document.getElementById('resultat');
+  var champDossier = document.getElementById('dossier');
+
+  // Pre-remplissage depuis le lien du message de confirmation : /suivi.html?dossier=10
+  var param = new URLSearchParams(window.location.search).get('dossier');
+  if (param) champDossier.value = param;
+
+  function afficherMessage(texte, estErreur) {
+    message.textContent = texte;
+    message.className = estErreur ? 'message erreur' : 'message';
+  }
+
+  function formaterDate(valeur) {
+    if (!valeur) return 'Non renseignee';
+    var d = new Date(valeur);
+    if (isNaN(d.getTime())) return valeur;
+    return d.toLocaleDateString('fr-FR', { day: '2-digit', month: 'long', year: 'numeric' });
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+
+    var dossier = champDossier.value.trim();
+    var email = document.getElementById('email').value.trim();
+
+    resultat.hidden = true;
+
+    if (!dossier || !email) {
+      afficherMessage('Merci de renseigner le numero de dossier et votre adresse e-mail.', true);
+      return;
+    }
+
+    bouton.disabled = true;
+    afficherMessage('Recherche en cours...', false);
+
+    fetch('/.netlify/functions/suivi', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ dossier: dossier, email: email })
+    })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+      .then(function (res) {
+        if (!res.ok) {
+          afficherMessage(res.data && res.data.erreur ? res.data.erreur : 'Aucune candidature ne correspond a ces informations.', true);
+          return;
+        }
+        document.getElementById('r-dossier').textContent = res.data.dossier || dossier;
+        document.getElementById('r-offre').textContent = res.data.offre || 'Non renseigne';
+        document.getElementById('r-statut').textContent = res.data.statut || 'Non renseigne';
+        document.getElementById('r-date').textContent = formaterDate(res.data.recue_le);
+        resultat.hidden = false;
+        afficherMessage('', false);
+      })
+      .catch(function () {
+        afficherMessage('Service momentanement indisponible. Merci de reessayer plus tard.', true);
+      })
+      .then(function () { bouton.disabled = false; });
+  });
+})();
+</script>
+</body>
+</html>
