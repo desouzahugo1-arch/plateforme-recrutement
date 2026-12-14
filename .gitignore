@@ -1,5 +1,17 @@
 node_modules/
 .env
+.env.*
+!.env.example
 .DS_Store
 *.bak
 *.bak2
+*.log
+
+# Local Netlify folder
+.netlify/
+netlify/db/
+netlify/functions-serve/
+netlify/state.json
+
+# Données locales (CV uploadés, exports)
+public/uploads/
